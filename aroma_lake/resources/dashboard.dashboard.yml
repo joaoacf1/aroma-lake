@@ -1,0 +1,13 @@
+# The commercial AI/BI dashboard, versioned as a bundle resource so it
+# deploys (and rolls back) with `databricks bundle deploy`, same as every
+# other resource in this project. dataset_catalog/dataset_schema fill in the
+# catalog/schema for the dashboard's bare table names (e.g. `FROM
+# fato_vendas`) -- the JSON itself never hardcodes a catalog or schema.
+resources:
+  dashboards:
+    dashboard_comercial:
+      display_name: "Comercial - Aroma Lake"
+      file_path: dashboard-comercial.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold
