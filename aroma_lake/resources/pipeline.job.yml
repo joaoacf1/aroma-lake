@@ -1,9 +1,9 @@
-# The aroma_lake_pipeline job. Tasks so far: raw_conferencia (verifies the raw
-# CSVs landed in the bronze.raw Volume), bronze_ingestao (loads them as Delta
-# tables in bronze, untouched), and four silver_* sql_task tasks (clean/type
-# the bronze tables into silver, with CHECK constraints) that run in parallel
-# once bronze_ingestao succeeds. More tasks are added here as later stages
-# (gold) get implemented.
+# The aroma_lake_pipeline job, 10 tasks: raw_conferencia (verifies the raw
+# CSVs landed in the bronze.raw Volume) -> bronze_ingestao (loads them as
+# Delta tables in bronze, untouched) -> four silver_* sql_task tasks (in
+# parallel; clean/type bronze into silver with CHECK constraints) ->
+# gold_dimensoes -> gold_fato_vendas -> gold_marts -> testes (9 data-quality
+# checks that raise_error and fail the job when a rule is violated).
 resources:
   jobs:
     aroma_lake_pipeline:
@@ -57,6 +57,45 @@ resources:
               catalog: ${var.catalog}
             file:
               path: ../src/silver/04-crm-e-financeiro.sql
+        - task_key: gold_dimensoes
+          depends_on:
+            - task_key: silver_clientes
+            - task_key: silver_pedidos
+            - task_key: silver_itens_e_produtos
+            - task_key: silver_crm_financeiro
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
+            file:
+              path: ../src/gold/05-dimensoes.sql
+        - task_key: gold_fato_vendas
+          depends_on:
+            - task_key: gold_dimensoes
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
+            file:
+              path: ../src/gold/06-fato-vendas.sql
+        - task_key: gold_marts
+          depends_on:
+            - task_key: gold_fato_vendas
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
+            file:
+              path: ../src/gold/07-marts.sql
+        - task_key: testes
+          depends_on:
+            - task_key: gold_marts
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
+            file:
+              path: ../src/gold/08-testes.sql
       schedule:
         quartz_cron_expression: "0 0 6 * * ?"
         timezone_id: America/Sao_Paulo
