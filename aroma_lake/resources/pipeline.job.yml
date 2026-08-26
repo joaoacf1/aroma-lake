@@ -1,0 +1,19 @@
+# The aroma_lake_pipeline job. Currently a single task (raw_conferencia) that
+# verifies the raw CSVs landed in the bronze.raw Volume. More tasks are added
+# here as later stages of the pipeline (bronze/silver/gold transforms) get
+# implemented.
+resources:
+  jobs:
+    aroma_lake_pipeline:
+      name: aroma_lake_pipeline
+      tasks:
+        - task_key: raw_conferencia
+          notebook_task:
+            notebook_path: ../src/raw/conferencia.py
+            base_parameters:
+              catalog: ${var.catalog}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: America/Sao_Paulo
+        # No pause_status here: dev's `presets.trigger_pause_status: PAUSED`
+        # (databricks.yml) pauses it in dev; prod runs it live.

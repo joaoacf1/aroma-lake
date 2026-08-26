@@ -1,0 +1,27 @@
+# Medallion layout for this project's catalog (${var.catalog}, set per target
+# in databricks.yml). The catalog itself is NOT declared here: Declarative
+# Automation Bundles don't support a "catalogs" resource type, so it's created
+# up front by scripts/criar-catalogo.sh, before this file's schemas/volume can
+# be deployed into it.
+resources:
+  schemas:
+    bronze:
+      name: bronze
+      catalog_name: ${var.catalog}
+      comment: Raw data, unmodified from source -- exactly what arrived from the ERP/CRM systems.
+    silver:
+      name: silver
+      catalog_name: ${var.catalog}
+      comment: Cleaned, validated, conformed data.
+    gold:
+      name: gold
+      catalog_name: ${var.catalog}
+      comment: Business-level aggregates for consumption (dashboards, reports).
+
+  volumes:
+    raw:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: raw
+      volume_type: MANAGED
+      comment: Landing zone for raw CSV files uploaded by scripts/subir-raw.sh.
