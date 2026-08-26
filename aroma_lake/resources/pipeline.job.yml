@@ -1,7 +1,7 @@
-# The aroma_lake_pipeline job. Currently a single task (raw_conferencia) that
-# verifies the raw CSVs landed in the bronze.raw Volume. More tasks are added
-# here as later stages of the pipeline (bronze/silver/gold transforms) get
-# implemented.
+# The aroma_lake_pipeline job. Two tasks so far: raw_conferencia (verifies the
+# raw CSVs landed in the bronze.raw Volume) and bronze_ingestao (loads them as
+# Delta tables in bronze, untouched). More tasks are added here as later
+# stages of the pipeline (silver/gold transforms) get implemented.
 resources:
   jobs:
     aroma_lake_pipeline:
@@ -10,6 +10,13 @@ resources:
         - task_key: raw_conferencia
           notebook_task:
             notebook_path: ../src/raw/conferencia.py
+            base_parameters:
+              catalog: ${var.catalog}
+        - task_key: bronze_ingestao
+          depends_on:
+            - task_key: raw_conferencia
+          notebook_task:
+            notebook_path: ../src/bronze/ingestao.py
             base_parameters:
               catalog: ${var.catalog}
       schedule:
