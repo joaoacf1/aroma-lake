@@ -11,6 +11,10 @@ include:
 variables:
   catalog:
     description: The Unity Catalog catalog holding the bronze/silver/gold schemas for this project
+  warehouse_id:
+    description: SQL warehouse used by sql_task jobs (looked up by name; same warehouse for dev and prod)
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:
